@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Administrator Portal</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a class="brand" href="/">Home</a>
+        <nav class="site-nav">
+          <a href="/">Website</a>
+          <a href="/admin.html">Administrator Portal</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="admin-shell">
+      <div class="container">
+        <h1>Administrator Portal</h1>
+        <p class="hero-text">Manage article updates, bookings, pre-orders, and contact requests from one place.</p>
+
+        <div id="summaryCards" class="summary-grid"></div>
+
+        <div class="admin-grid">
+          <section class="card">
+            <h2>Add Article</h2>
+            <form id="articleForm">
+              <input type="text" name="title" placeholder="Article Title" required />
+              <input type="text" name="category" placeholder="Category" required />
+              <input type="date" name="date" required />
+              <textarea name="excerpt" rows="4" placeholder="Short preview" required></textarea>
+              <input type="url" name="link" placeholder="Publication Link" required />
+              <button class="btn btn-primary" type="submit">Publish Article</button>
+              <p class="form-status" id="articleStatus"></p>
+            </form>
+          </section>
+
+          <section class="card">
+            <h2>Recent Requests</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Service</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardTableBody"></tbody>
+            </table>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>

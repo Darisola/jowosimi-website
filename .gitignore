@@ -1,0 +1,16 @@
+node_modules
+.env
+
+# Firebase Admin SDK service account key — must never be committed
+/admin/
+
+# User-submitted data (PII)
+/data/
+
+react-site/node_modules
+react-site/dist
+
+.netlify
+
+# Claude Code local settings (machine-specific, not shared)
+.claude/settings.local.json

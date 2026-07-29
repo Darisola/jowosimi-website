@@ -1,0 +1,17 @@
+{
+  "name": "new-website-root",
+  "private": true,
+  "scripts": {
+    "backend": "node server.js",
+    "dev": "concurrently \"npm run backend\" \"cd react-site && npm run dev\"",
+    "build": "cd react-site && npm run build",
+    "preview": "cd react-site && npm run preview",
+    "grant-admin": "node scripts/set-admin-claim.js"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.4"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.2.0"
+  }
+}

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login</title>
+    <style>
+      :root { --bg:#07111f; --surface:#0f1b2d; --text:#f4f7fb; --muted:#9aa9be; --accent:#cda45d; --border:rgba(255,255,255,0.12); }
+      * { box-sizing: border-box; }
+      body { margin:0; font-family:Inter, Arial, sans-serif; min-height:100vh; display:grid; place-items:center; background:linear-gradient(135deg, var(--bg), #0c1526); color:var(--text); }
+      .card { width:min(420px, calc(100% - 2rem)); background:var(--surface); border:1px solid var(--border); border-radius:1.1rem; padding:2rem; box-shadow:0 20px 40px rgba(0,0,0,0.2); }
+      h1 { margin:0 0 0.4rem; font-size:1.5rem; }
+      p { color:var(--muted); margin-bottom:1rem; }
+      form { display:grid; gap:0.8rem; }
+      input { width:100%; padding:0.85rem 1rem; border-radius:0.8rem; border:1px solid var(--border); background:rgba(255,255,255,0.04); color:var(--text); }
+      button { border:0; border-radius:999px; padding:0.9rem 1.2rem; font-weight:700; cursor:pointer; background:var(--accent); color:#09111d; }
+      .status { min-height:1.2rem; color:var(--accent); margin-top:0.2rem; }
+      .link-row { text-align:right; margin-top:-0.4rem; }
+      .link-row button { background:none; border:0; padding:0; color:var(--muted); font-size:0.85rem; cursor:pointer; text-decoration:underline; }
+      .link-row button:hover { color:var(--accent); }
+      #resetForm { display:none; margin-top:1.2rem; padding-top:1.2rem; border-top:1px solid var(--border); }
+      #resetForm.visible { display:grid; gap:0.8rem; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Administrator Login</h1>
+      <p>Enter your admin credentials to access the dashboard.</p>
+      <form id="loginForm">
+        <input name="email" type="email" placeholder="Email" required />
+        <input name="password" type="password" placeholder="Password" required />
+        <button type="submit">Login</button>
+        <div class="link-row"><button type="button" id="forgotToggle">Forgot password?</button></div>
+        <div id="status" class="status"></div>
+      </form>
+
+      <form id="resetForm">
+        <p style="margin:0;">Enter your email and we'll send you a link to reset your password.</p>
+        <input name="email" type="email" placeholder="Email" required />
+        <button type="submit">Send reset link</button>
+        <div id="resetStatus" class="status"></div>
+      </form>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+      import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+      const firebaseConfig = {
+        apiKey: 'AIzaSyA680sS3St10oVh4fyUx_VPjD2aeB8WcPk',
+        authDomain: 'new-website-4c9e4.firebaseapp.com',
+        databaseURL: 'https://new-website-4c9e4-default-rtdb.europe-west1.firebasedatabase.app',
+        projectId: 'new-website-4c9e4',
+        storageBucket: 'new-website-4c9e4.firebasestorage.app',
+        messagingSenderId: '247594804905',
+        appId: '1:247594804905:web:652b977e8c249ff1f3ebb8',
+        measurementId: 'G-38DR663M88'
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+
+      document.getElementById('loginForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const status = document.getElementById('status');
+        const { email, password } = Object.fromEntries(new FormData(form).entries());
+        status.textContent = 'Signing in…';
+
+        try {
+          const credential = await signInWithEmailAndPassword(auth, email, password);
+          const idToken = await credential.user.getIdToken();
+
+          const response = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken })
+          });
+
+          const data = await response.json();
+          if (!response.ok || !data.ok) throw new Error(data.message || 'Login failed');
+
+          window.location.href = '/admin.html';
+        } catch (error) {
+          status.textContent = error.message.replace('Firebase: ', '');
+        }
+      });
+
+      const resetForm = document.getElementById('resetForm');
+      const forgotToggle = document.getElementById('forgotToggle');
+
+      forgotToggle.addEventListener('click', () => {
+        resetForm.classList.toggle('visible');
+      });
+
+      resetForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const resetStatus = document.getElementById('resetStatus');
+        const { email } = Object.fromEntries(new FormData(form).entries());
+        resetStatus.textContent = 'Sending…';
+
+        try {
+          await sendPasswordResetEmail(auth, email);
+        } catch (error) {
+          console.error(error);
+        }
+        // Always show the same message, whether or not the account exists,
+        // so this form can't be used to check which emails are registered.
+        resetStatus.textContent = 'If that email has an account, a reset link has been sent.';
+        form.reset();
+      });
+    </script>
+  </body>
+</html>
